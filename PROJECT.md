@@ -17,15 +17,39 @@ To develop a file sharing tool where every link expires.
 ## Core modules (deliver all of them)
 
 - Login for each role (Uploader, Admin), with pages and API checks per role
+- **Users: full CRUD (admin only). The admin creates, views, edits, deactivates and deletes Uploader accounts; every user can change their own name and password**
 - Files (upload): full CRUD
 - Share links (expiry date, download limit, optional password): full CRUD
 - Downloads: full CRUD
 - Key feature: a link stops working after its expiry date or download limit, files are served only through PHP after these checks, and each download is logged
 - Search or filter on the main list, with pagination once records pass 20
 
-**Main CRUD resources (minimum):** Files, Share links, Downloads  
-**Key feature beyond CRUD:** A link stops working after its expiry date or download limit, files are served only through PHP after these checks, and each download is logged
+**Main CRUD resources (minimum):** Users, Files, Share links, Downloads  
+**Key feature beyond CRUD:** (same as above)
 
+## Who can do what
+
+| Action | Uploader | Admin |
+| --- | --- | --- |
+| Log in | Yes | Yes |
+| Create, edit, deactivate, delete users | No | Yes |
+| Edit own name and password | Yes | Yes |
+| Upload, edit, delete files | Own files only | View all, delete any |
+| Create, edit, delete share links | Own links only | Disable any link |
+| View download logs | Own files' logs only | All logs |
+| Set maximum file size | No | Yes |
+
+Deactivated users cannot log in, and their share links stop working.
+
+## Sample accounts (sample data only, in `database.sql`)
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@hatidfile.test | *(set in your demo; stored hashed)* |
+| Uploader | uploader1@hatidfile.test | *(set in your demo; stored hashed)* |
+| Uploader | uploader2@hatidfile.test | *(set in your demo; stored hashed)* |
+
+Passwords are stored with `password_hash()` in `database.sql`. Plain passwords are never in the code.
 ## Who can do what
 
 Uploaders manage only their own files and links and see their own download logs. The admin sets the maximum file size
