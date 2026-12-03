@@ -1,47 +1,31 @@
 <?php
-header("Access-Control-Allow-Origin: http://localhost:5173");
-header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
-header("Content-Type: application/json");
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') exit;
+// POST {"name": "...", "username": "...", "password": "..."} -> creates a DRIVER account,
+// logs the user in, and returns the user (same shape as login.php).
+require_once __DIR__ . '/_auth.php';
 
-require __DIR__ . "/_db.php"; // dapat naay $pdo (PDO connection sa magdugo_parkslot)
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') method_not_allowed(['POST']);
 
-$data = json_decode(file_get_contents("php://input"), true) ?? [];
-$name = trim($data['name'] ?? '');
-$username = trim($data['username'] ?? '');
-$password = $data['password'] ?? '';
+$b        = json_body();
+$name     = trim((string)($b['name'] ?? ''));
+$username = trim((string)($b['username'] ?? ''));
+$password = (string)($b['password'] ?? '');
 
-if ($name === '' || strlen($name) > 100) {
-    http_response_code(422);
-    echo json_encode(["error" => "Name is required (max 100 characters)."]);
-    exit;
-}
+if ($name === '' || strlen($name) > 100) fail(422, 'name is required (max 100 characters)');
 if (!preg_match('/^[A-Za-z0-9._-]{3,30}$/', $username)) {
-    http_response_code(422);
-    echo json_encode(["error" => "Username must be 3-30 characters (letters, numbers, . _ -)."]);
-    exit;
+    fail(422, 'username must be 3-30 letters, numbers, dots, dashes or underscores');
 }
-if (strlen($password) < 6) {
-    http_response_code(422);
-    echo json_encode(["error" => "Password must be at least 6 characters."]);
-    exit;
-}
+if (strlen($password) < 8 || strlen($password) > 72) fail(422, 'password must be 8 to 72 characters');
 
-$check = $pdo->prepare("SELECT id FROM users WHERE username = ?");
-$check->execute([$username]);
-if ($check->fetch()) {
-    http_response_code(409);
-    echo json_encode(["error" => "Username already taken."]);
-    exit;
+$pdo = db();
+try {
+    // role is ALWAYS 'driver' here; the admin role can only be given by an admin in users.php
+    $st = $pdo->prepare("INSERT INTO users (name, username, password_hash, role) VALUES (?, ?, ?, 'driver')");
+    $st->execute([$name, $username, password_hash($password, PASSWORD_DEFAULT)]);
+} catch (PDOException $e) {
+    if (($e->errorInfo[1] ?? 0) === 1062) fail(409, 'That username is already taken');
+    throw $e;
 }
 
-// role kanunay 'driver'; dili mosalig sa role gikan sa frontend
-$hash = password_hash($password, PASSWORD_DEFAULT);
-$ins = $pdo->prepare(
-    "INSERT INTO users (name, username, password_hash, role) VALUES (?, ?, ?, 'driver')"
-);
-$ins->execute([$name, $username, $hash]);
-
-http_response_code(201);
-echo json_encode(["message" => "Registered successfully"]);
+session_regenerate_id(true);
+$_SESSION['user_id'] = (int)$pdo->lastInsertId();
+json_out(current_user(), 201);
