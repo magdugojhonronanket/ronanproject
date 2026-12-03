@@ -53,7 +53,7 @@ export default function App() {
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <span className="brand">ParkSlot</span>
+          <span className="brand">KamotePark</span>
           <nav aria-label="Main">
             {allowed.map((p) => (
               <a key={p.id} href={`#${p.id}`} aria-current={p.id === current.id ? 'page' : undefined}>{p.label}</a>

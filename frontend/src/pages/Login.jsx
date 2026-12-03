@@ -40,7 +40,7 @@ export default function Login({ onLogin }) {
   return (
     <main className="login">
       <div className="login-card">
-        <h1 className="brand-big">ParkSlot</h1>
+        <h1 className="brand-big">KamotePark</h1>
         <p className="muted">
           {isRegister ? 'Create a driver account.' : 'Reserve a campus parking slot before you arrive.'}
         </p>
