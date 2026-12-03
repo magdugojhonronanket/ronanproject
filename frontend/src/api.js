@@ -1,23 +1,60 @@
-// One place for all calls to your PHP API.
-// ALWAYS use relative paths that start with /api/ so the same code works:
-//   - locally   (Vite forwards /api to XAMPP, see vite.config.js)
-//   - staging   (https://<you>-dev.aws-deployhost.online/api/...)
-//   - production(https://<you>.aws-deployhost.online/api/...)
-// Never hard-code http://localhost/... in your React code.
+// Every call to the PHP API goes through this file.
+// BASE is where your api/ folder is. In dev, vite.config.js forwards /api to Laragon.
+const BASE = import.meta.env.VITE_API_URL || '/api';
 
-async function request(path, options = {}) {
-  const res = await fetch(`/api/${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
-  return data
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
+// App.jsx registers a function here so any 401 (session ended) sends the user back to login.
+let onAuthLost = null;
+export const onUnauthorized = (fn) => { onAuthLost = fn; };
+
+async function request(file, { method = 'GET', params, body } = {}) {
+  const clean = Object.entries(params || {}).filter(([, v]) => v !== '' && v != null);
+  const qs = clean.length ? '?' + new URLSearchParams(clean) : '';
+
+  let res;
+  try {
+    res = await fetch(`${BASE}/${file}.php${qs}`, {
+      method,
+      credentials: 'include', // sends the login cookie
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError('Cannot reach the server. Check that Laragon (Apache and MySQL) is running.', 0);
+  }
+
+  let data = null;
+  try { data = await res.json(); } catch { /* the server sent something that is not JSON */ }
+
+  if (!res.ok) {
+    if (res.status === 401 && file !== 'login' && file !== 'register' && onAuthLost) onAuthLost();
+    throw new ApiError(data?.error || `Request failed (${res.status})`, res.status);
+  }
+  return data;
 }
 
 export const api = {
-  get: (path) => request(path),
-  post: (path, body) => request(path, { method: 'POST', body: JSON.stringify(body) }),
-  put: (path, body) => request(path, { method: 'PUT', body: JSON.stringify(body) }),
-  del: (path) => request(path, { method: 'DELETE' }),
-}
+  login:    (username, password) => request('login', { method: 'POST', body: { username, password } }),
+  register: (name, username, password) => request('register', { method: 'POST', body: { name, username, password } }),
+  logout:   () => request('logout', { method: 'POST' }),
+  me:       () => request('me'),
+
+  // Generic CRUD for slots, vehicles, reservations, users
+  list:   (resource, params) => request(resource, { params }),
+  create: (resource, body) => request(resource, { method: 'POST', body }),
+  update: (resource, id, body) => request(resource, { method: 'PUT', params: { id }, body }),
+  remove: (resource, id) => request(resource, { method: 'DELETE', params: { id } }),
+
+  // lot.php: the live state of every parking slot
+  lot: () => request('lot'),
+
+  // settings.php has no id (one row)
+  settings:     () => request('settings'),
+  saveSettings: (body) => request('settings', { method: 'PUT', body }),
+};
