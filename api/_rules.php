@@ -1,7 +1,7 @@
 <?php
 // HELPER: ParkSlot business rules (the key feature). Not an endpoint.
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
-require_once __DIR__ . '/_db.php';
+require_once __DIR__ . '/db.php';
 
 function get_settings(): array {
     $st = db()->prepare('SELECT max_duration_minutes, grace_minutes FROM settings WHERE id = ?');
