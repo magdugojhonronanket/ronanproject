@@ -2,75 +2,66 @@ import { useState } from 'react';
 import { api } from '../api';
 import { Notice } from '../ui';
 
+// Sample accounts. They must also exist in database.sql so they work on staging and live.
+const DEMO = [
+  { role: 'Admin', username: 'admin', password: 'admin@123' },
+  { role: 'Driver', username: '2026-0001', password: 'student@123' },
+];
+
 export default function Login({ onLogin }) {
-  const [isRegister, setIsRegister] = useState(false);
-  const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-
-  function switchMode() {
-    setIsRegister(!isRegister);
-    setError('');
-  }
 
   async function submit(e) {
     e.preventDefault();
     setError('');
     setBusy(true);
     try {
-      // both calls return the logged-in user, so App.jsx can go straight into the app
-      const user = isRegister
-        ? await api.register(name, username, password)
-        : await api.login(username, password);
-      onLogin(user);
+      onLogin(await api.login(username, password));
     } catch (err) {
       setError(err.message);
-    } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="login">
+    <main className="login">
       <div className="login-card">
-        <h1 className="brand brand-big">ParkSlot</h1>
-        <p className="muted">{isRegister ? 'Create a driver account' : 'Log in to reserve a parking slot'}</p>
+        <h1 className="brand-big">ParkSlot</h1>
+        <p className="muted">Reserve a campus parking slot before you arrive.</p>
 
         <form onSubmit={submit}>
-          {isRegister && (
-            <div className="field">
-              <label htmlFor="name">Full name</label>
-              <input id="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} />
-            </div>
-          )}
           <div className="field">
             <label htmlFor="username">Username</label>
-            <input id="username" value={username} onChange={(e) => setUsername(e.target.value)}
-                   required autoComplete="username" />
+            <input id="username" value={username} autoComplete="username" required
+                   onChange={(e) => setUsername(e.target.value)} />
           </div>
           <div className="field">
             <label htmlFor="password">Password</label>
-            <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-                   required minLength={isRegister ? 8 : undefined}
-                   autoComplete={isRegister ? 'new-password' : 'current-password'} />
-            {isRegister && <small>At least 8 characters</small>}
+            <input id="password" type="password" value={password} autoComplete="current-password" required
+                   onChange={(e) => setPassword(e.target.value)} />
           </div>
-
-          {error && <Notice>{error}</Notice>}
-
-          <button className="btn btn-primary btn-wide" type="submit" disabled={busy}>
-            {busy ? 'Please wait…' : isRegister ? 'Register' : 'Log in'}
-          </button>
+          <Notice>{error}</Notice>
+          <button className="btn btn-primary btn-wide" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
         </form>
 
-        <p>
-          <button type="button" className="link" onClick={switchMode}>
-            {isRegister ? 'Already have an account? Log in' : 'No account yet? Register'}
-          </button>
-        </p>
+        <div className="demo">
+          <p><strong>Demo accounts</strong> (sample data only)</p>
+          <ul>
+            {DEMO.map((d) => (
+              <li key={d.username}>
+                {d.role}: <code>{d.username}</code> / <code>{d.password}</code>{' '}
+                <button type="button" className="link" onClick={() => { setUsername(d.username); setPassword(d.password); }}>
+                  Fill in
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="muted">Drivers: 2026-0001 to 2026-0005, same password.</p>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }

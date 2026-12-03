@@ -211,4 +211,3 @@ INSERT INTO reservations
 --   VALUES (2, 'NBQ 5821', 'car', 'Duplicate plate');          -- UNIQUE plate
 -- INSERT INTO reservations (user_id, vehicle_id, slot_id, start_time, end_time)
 --   VALUES (2, 1, 1, NOW() + INTERVAL 2 HOUR, NOW() + INTERVAL 1 HOUR);  -- end before start
-++++_______

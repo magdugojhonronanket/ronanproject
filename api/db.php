@@ -15,7 +15,6 @@ function load_config(): array {
     $local = __DIR__ . '/config.local.php';
     if (is_file($local)) return require $local;
     json_out(['error' => 'No database config. Copy api/config.local.example.php to api/config.local.php'], 500);
-    throw new RuntimeException('No database config'); // json_out() already exit()s; this only silences the editor
 }
 
 function db(): PDO {
