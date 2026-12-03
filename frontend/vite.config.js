@@ -9,7 +9,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost',
+        target: 'http://127.0.0.1',
         changeOrigin: true,
         rewrite: (path) =>
           path.replace(/^\/api/, '/Final%20Project/it304-3c-magdugo-jhon-ronan-ket/api'),
