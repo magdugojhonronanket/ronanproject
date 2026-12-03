@@ -1,84 +1,81 @@
-import { useEffect, useState } from 'react'
-import { api } from './api.js'
+import { useEffect, useState } from 'react';
+import { api, onUnauthorized } from './api';
+import { slotsCfg, vehiclesCfg, usersCfg } from './config';
+import Login from './pages/Login';
+import ResourcePage from './pages/ResourcePage';
+import Lot from './pages/Lot';
+import Reservations from './pages/Reservations';
+import Settings from './pages/Settings';
+import Account from './pages/Account';
+import './styles.css';
 
-// Example feature: Notes (Create, Read, Update, Delete).
-// Replace this with your own system, but keep the pattern:
-// React component -> api.js -> /api/<file>.php -> MySQL
-
-const isStaging = window.location.hostname.includes('-dev.')
+// Role guard: a page is shown (menu AND content) only if the user's role is listed here.
+// The PHP API checks the role again, so this is for a clean screen, not for security.
+const PAGES = [
+  { id: 'lot',          label: 'Parking lot',  roles: ['driver', 'admin'] },
+  { id: 'reservations', label: 'Reservations', roles: ['driver', 'admin'] },
+  { id: 'vehicles',     label: 'Vehicles',     roles: ['driver', 'admin'] },
+  { id: 'slots',        label: 'Slots',        roles: ['driver', 'admin'] },
+  { id: 'users',        label: 'Users',        roles: ['admin'] },
+  { id: 'settings',     label: 'Settings',     roles: ['admin'] },
+  { id: 'account',      label: 'My account',   roles: ['driver', 'admin'] },
+];
 
 export default function App() {
-  const [notes, setNotes] = useState([])
-  const [title, setTitle] = useState('')
-  const [editing, setEditing] = useState(null)   // { id, title }
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [user, setUser] = useState(undefined);   // undefined = still checking, null = logged out
+  const [page, setPage] = useState(() => window.location.hash.slice(1) || 'lot');
 
-  async function load() {
-    try {
-      setError('')
-      setNotes(await api.get('notes.php'))
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-  useEffect(() => { load() }, [])
+  // On load, ask the API who is logged in (the login cookie survives a page refresh).
+  useEffect(() => {
+    onUnauthorized(() => setUser(null));
+    api.me().then(setUser).catch(() => setUser(null));
+  }, []);
 
-  async function add(e) {
-    e.preventDefault()
-    if (!title.trim()) return
-    try { await api.post('notes.php', { title }); setTitle(''); load() }
-    catch (e) { setError(e.message) }
+  useEffect(() => {
+    const onHash = () => setPage(window.location.hash.slice(1) || 'lot');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  async function logout() {
+    try { await api.logout(); } catch { /* the cookie is gone anyway */ }
+    setUser(null);
+    window.location.hash = '';
   }
-  async function save(e) {
-    e.preventDefault()
-    try { await api.put(`notes.php?id=${editing.id}`, { title: editing.title }); setEditing(null); load() }
-    catch (e) { setError(e.message) }
-  }
-  async function remove(id) {
-    if (!confirm('Delete this note?')) return
-    try { await api.del(`notes.php?id=${id}`); load() }
-    catch (e) { setError(e.message) }
-  }
+
+  if (user === undefined) return <p className="center-note">Loading…</p>;
+  if (!user) return <Login onLogin={(u) => { setUser(u); window.location.hash = ''; }} />;
+
+  const allowed = PAGES.filter((p) => p.roles.includes(user.role));
+  const current = allowed.find((p) => p.id === page) || allowed[0];
 
   return (
-    <main className="wrap">
-      {isStaging && <div className="staging">STAGING: this is your dev branch, not the released version</div>}
-      <h1>IT304 Project Template</h1>
-      <p className="muted">React frontend → PHP API → MySQL. Replace this page with your own system.</p>
+    <>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <span className="brand">ParkSlot</span>
+          <nav aria-label="Main">
+            {allowed.map((p) => (
+              <a key={p.id} href={`#${p.id}`} aria-current={p.id === current.id ? 'page' : undefined}>{p.label}</a>
+            ))}
+          </nav>
+          <div className="who">
+            <span>{user.name} <small>({user.role === 'admin' ? 'Admin' : 'Driver'})</small></span>
+            <button className="btn btn-small btn-light" onClick={logout}>Log out</button>
+          </div>
+        </div>
+        <div className="centerline" aria-hidden="true" />
+      </header>
 
-      <form onSubmit={add} className="row">
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New note…" maxLength={200} />
-        <button>Add</button>
-      </form>
-
-      {error && <p className="error">⚠ {error}</p>}
-      {loading ? <p className="muted">Loading…</p> : (
-        <ul className="list">
-          {notes.map((n) => (
-            <li key={n.id}>
-              {editing?.id === n.id ? (
-                <form onSubmit={save} className="row">
-                  <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} autoFocus />
-                  <button>Save</button>
-                  <button type="button" className="ghost" onClick={() => setEditing(null)}>Cancel</button>
-                </form>
-              ) : (
-                <>
-                  <span>{n.title}</span>
-                  <span className="actions">
-                    <button className="ghost" onClick={() => setEditing({ id: n.id, title: n.title })}>Edit</button>
-                    <button className="ghost danger" onClick={() => remove(n.id)}>Delete</button>
-                  </span>
-                </>
-              )}
-            </li>
-          ))}
-          {notes.length === 0 && <li className="muted">No notes yet.</li>}
-        </ul>
-      )}
-    </main>
-  )
+      <main className="content">
+        {current.id === 'lot' && <Lot user={user} />}
+        {current.id === 'reservations' && <Reservations user={user} />}
+        {current.id === 'vehicles' && <ResourcePage user={user} cfg={vehiclesCfg} />}
+        {current.id === 'slots' && <ResourcePage user={user} cfg={slotsCfg} />}
+        {current.id === 'users' && <ResourcePage user={user} cfg={usersCfg} />}
+        {current.id === 'settings' && <Settings />}
+        {current.id === 'account' && <Account user={user} onUser={setUser} />}
+      </main>
+    </>
+  );
 }
