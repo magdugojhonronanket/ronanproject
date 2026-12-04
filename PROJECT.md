@@ -1,4 +1,4 @@
-# HatidFile: Expiring File Sharing
+# KamotePark: Book a Slot, Park with Confidence
 
 **Developer:** Jhon Ronan Ket Magdugo (BSIT-3C) · **Users:** Uploader, Admin  
 **Final pull request deadline:** Friday, December 4
@@ -43,11 +43,10 @@ Deactivated users cannot log in, and their share links stop working.
 
 ## Sample accounts (sample data only, in `database.sql`)
 
-| Role | Email | Password |
+| Role | Username | Password |
 | --- | --- | --- |
-| Admin | admin@hatidfile.test | *(set in your demo; stored hashed)* |
-| Uploader | uploader1@hatidfile.test | *(set in your demo; stored hashed)* |
-| Uploader | uploader2@hatidfile.test | *(set in your demo; stored hashed)* |
+| Admin | admin | admin@123 |
+| Driver | 2026-0001 to 2026-0005 | student@123 |
 
 Passwords are stored with `password_hash()` in `database.sql`. Plain passwords are never in the code.
 ## Who can do what
