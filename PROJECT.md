@@ -48,7 +48,7 @@ Deactivated users cannot log in, and their share links stop working.
 | Admin | admin | admin@123 |
 | Driver | 2026-0001 to 2026-0005 | student@123 |
 
-Passwords are stored with `password_hash()` in `database.sql`. Plain passwords are never in the code.
+Passwords are stored with `password_hash()` in `magdugo_parkslot.sql`. Plain passwords are never in the code.
 ## Who can do what
 
 Uploaders manage only their own files and links and see their own download logs. The admin sets the maximum file size
