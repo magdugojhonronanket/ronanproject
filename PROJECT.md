@@ -75,7 +75,7 @@ and can disable any link.
 | --- | --- | --- |
 | 1. Problem | List the pain points above and what your system must guarantee | Nov 11 |
 | 2. Requirements | Write your roles, resources and rules (who can do what) in your README | Nov 11 |
-| 3. Database | `database.sql`: one table per resource, foreign keys, sample data | Nov 18 |
+| 3. Database | `magdugo_parkslot.sql`: one table per resource, foreign keys, sample data | Nov 18 |
 | 4. API | `api/*.php`: login, roles, CRUD, the key feature | Nov 25 |
 | 5. Frontend | React pages, one per task, phone-friendly | Nov 25 |
 | 6. Test and deploy | Try to break each rule, build, push to `dev`, open a pull request | Dec 4 |
@@ -89,7 +89,7 @@ Graded on your **live site**, released from `main`, against this file. Full rubr
 | Core modules: every module above works | 25 |
 | Key feature: works and is enforced in PHP | 20 |
 | Login and roles: hashed passwords, roles checked in PHP | 15 |
-| Database: `database.sql` with tables, foreign keys, sample data | 10 |
+| Database: `magdugo_parkslot.sql` with tables, foreign keys, sample data | 10 |
 | Security: prepared statements, no secrets in the code | 10 |
 | Design: usable on a phone and a laptop | 10 |
 | Workflow: steady commits, pull request by Dec 4 | 10 |
