@@ -29,12 +29,19 @@ async function request(file, { method = 'GET', params, body } = {}) {
     throw new ApiError('Cannot reach the server. Check that Laragon (Apache and MySQL) is running.', 0);
   }
 
+  // Read the body as text first, so a PHP error page or a proxy error can still be shown.
+  let text = '';
   let data = null;
-  try { data = await res.json(); } catch { /* the server sent something that is not JSON */ }
+  try {
+    text = await res.text();
+    data = text ? JSON.parse(text) : null;
+  } catch { /* the server sent something that is not JSON */ }
 
   if (!res.ok) {
     if (res.status === 401 && file !== 'login' && file !== 'register' && onAuthLost) onAuthLost();
-    throw new ApiError(data?.error || `Request failed (${res.status})`, res.status);
+    // Prefer the API's own message; otherwise show the first part of whatever the server sent.
+    const raw = text ? text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) : '';
+    throw new ApiError(data?.error || raw || `Request failed (${res.status})`, res.status);
   }
   return data;
 }

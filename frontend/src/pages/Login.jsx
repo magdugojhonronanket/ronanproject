@@ -45,25 +45,27 @@ export default function Login({ onLogin }) {
           {isRegister ? 'Create a driver account.' : 'Reserve a campus parking slot before you arrive.'}
         </p>
 
-        <form onSubmit={submit}>
+        {/* autoComplete="off" / "new-password" tells the browser not to suggest saved logins (the Gmail address) */}
+        <form onSubmit={submit} autoComplete="off">
           {isRegister && (
             <div className="field">
               <label htmlFor="name">Full name</label>
-              <input id="name" value={name} required maxLength={100} autoComplete="name"
+              <input id="name" name="kp-fullname" value={name} required maxLength={100} autoComplete="off"
                      onChange={(e) => setName(e.target.value)} />
             </div>
           )}
           <div className="field">
             <label htmlFor="username">Username</label>
-            <input id="username" value={username} autoComplete="username" required
+            <input id="username" name="kp-user" value={username} autoComplete="off" required
+                   autoCapitalize="none" spellCheck={false}
                    onChange={(e) => setUsername(e.target.value)} />
             {isRegister && <small>3-30 letters, numbers, dots, dashes or underscores.</small>}
           </div>
           <div className="field">
             <label htmlFor="password">Password</label>
-            <input id="password" type="password" value={password} required
+            <input id="password" name="kp-pass" type="password" value={password} required
                    minLength={isRegister ? 8 : undefined} maxLength={72}
-                   autoComplete={isRegister ? 'new-password' : 'current-password'}
+                   autoComplete="new-password"
                    onChange={(e) => setPassword(e.target.value)} />
             {isRegister && <small>At least 8 characters.</small>}
           </div>
