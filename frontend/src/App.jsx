@@ -24,7 +24,10 @@ const PAGES = [
 export default function App() {
   const [user, setUser] = useState(undefined);   // undefined = still checking, null = logged out
   const [page, setPage] = useState(() => window.location.hash.slice(1) || 'lot');
-
+useEffect(() => {
+  onUnauthorized(() => setUser(null));
+  setUser(null);   // always show login first
+}, []);
   // On load, ask the API who is logged in (the login cookie survives a page refresh).
   useEffect(() => {
     onUnauthorized(() => setUser(null));
