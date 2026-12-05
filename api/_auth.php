@@ -20,10 +20,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204);
 // ---- Session (the login lives in a cookie) ----
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => '/',
-        'httponly' => true,
-        'samesite' => 'Lax',
+    'lifetime' => 0,        // mawala inig sirado sa browser
+    'path'     => '/',
+    'httponly' => true,
+    'samesite' => 'Lax',
+
         'secure'   => !empty($_SERVER['HTTPS']),
     ]);
     session_start();
