@@ -138,7 +138,7 @@ switch ($_SERVER['REQUEST_METHOD']) {
         if (!$id) fail(400, 'id is required');
         $r = find_reservation($id);
         if (!$r) fail(404, 'Reservation not found');
-        if (!$isAdmin && (int)$r['user_id'] !== (int)$user['id']) fail(403, 'You can only delete your own reservations');
+        if (!$isAdmin) fail(403, 'Only an admin can delete reservations');
         if (in_array($r['status'], ['reserved', 'checked_in'], true)) {
             fail(409, 'Cancel or complete this reservation before deleting it');
         }

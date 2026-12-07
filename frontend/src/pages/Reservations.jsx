@@ -227,8 +227,8 @@ export default function Reservations({ user }) {
                     <button className="btn btn-small btn-danger"
                             onClick={() => setStatusOf(r, 'cancelled', 'Cancel this reservation?')}>Cancel</button>
                   )}
-                  {!['reserved', 'checked_in'].includes(r.status) && (
-                    <button className="btn btn-small btn-danger" onClick={() => remove(r)}>Delete</button>
+                  {isAdmin && !['reserved', 'checked_in'].includes(r.status) && (
+                     <button className="btn btn-small btn-danger" onClick={() => remove(r)}>Delete</button>
                   )}
                 </td>
               </tr>
