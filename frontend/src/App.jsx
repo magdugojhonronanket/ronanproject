@@ -14,8 +14,8 @@ import './styles.css';
 const PAGES = [
   { id: 'lot',          label: 'Parking lot',  roles: ['driver', 'admin'] },
   { id: 'reservations', label: 'Reservations', roles: ['driver', 'admin'] },
-  { id: 'vehicles',     label: 'Vehicles',     roles: ['admin'] },
-  { id: 'slots',        label: 'Slots',        roles: ['admin'] },   // ← admin na lang
+  { id: 'vehicles',     label: 'Vehicles',     roles: ['driver', 'admin'] },
+  { id: 'slots',        label: 'Slots',        roles: ['admin'] },
   { id: 'users',        label: 'Users',        roles: ['admin'] },
   { id: 'settings',     label: 'Settings',     roles: ['admin'] },
   { id: 'account',      label: 'My account',   roles: ['driver', 'admin'] },
@@ -24,14 +24,15 @@ const PAGES = [
 export default function App() {
   const [user, setUser] = useState(undefined);   // undefined = still checking, null = logged out
   const [page, setPage] = useState(() => window.location.hash.slice(1) || 'lot');
-useEffect(() => {
-  onUnauthorized(() => setUser(null));
-  setUser(null);   // always show login first
-}, []);
-  // On load, ask the API who is logged in (the login cookie survives a page refresh).
+
+  // New tab / fresh open: login first. Refresh in the same tab after login: stay logged in.
   useEffect(() => {
     onUnauthorized(() => setUser(null));
-    api.me().then(setUser).catch(() => setUser(null));
+    if (sessionStorage.getItem('kp_in') === '1') {
+      api.me().then(setUser).catch(() => setUser(null));
+    } else {
+      api.logout().catch(() => {}).finally(() => setUser(null));
+    }
   }, []);
 
   useEffect(() => {
@@ -42,12 +43,19 @@ useEffect(() => {
 
   async function logout() {
     try { await api.logout(); } catch { /* the cookie is gone anyway */ }
+    sessionStorage.removeItem('kp_in');
     setUser(null);
     window.location.hash = '';
   }
 
   if (user === undefined) return <p className="center-note">Loading…</p>;
-  if (!user) return <Login onLogin={(u) => { setUser(u); window.location.hash = ''; }} />;
+  if (!user) return (
+    <Login onLogin={(u) => {
+      sessionStorage.setItem('kp_in', '1');
+      setUser(u);
+      window.location.hash = '';
+    }} />
+  );
 
   const allowed = PAGES.filter((p) => p.roles.includes(user.role));
   const current = allowed.find((p) => p.id === page) || allowed[0];
