@@ -14,7 +14,7 @@ import './styles.css';
 const PAGES = [
   { id: 'lot',          label: 'Parking lot',  roles: ['driver', 'admin'] },
   { id: 'reservations', label: 'Reservations', roles: ['driver', 'admin'] },
-  { id: 'vehicles',     label: 'Vehicles',     roles: ['driver', 'admin'] },
+  { id: 'vehicles',     label: 'Vehicles',     roles: ['admin'] },
   { id: 'slots',        label: 'Slots',        roles: ['admin'] },
   { id: 'users',        label: 'Users',        roles: ['admin'] },
   { id: 'settings',     label: 'Settings',     roles: ['admin'] },
