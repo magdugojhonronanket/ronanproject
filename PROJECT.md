@@ -1,4 +1,4 @@
-# KamotePark: Book a Slot, Park with Confidence
+# HatidFile: Book a Slot, Park with Confidence
 
 **Developer:** Jhon Ronan Ket Magdugo (BSIT-3C) · **Users:** Uploader, Admin  
 **Final pull request deadline:** Friday, December 4
