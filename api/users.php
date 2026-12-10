@@ -14,6 +14,9 @@ function find_user(PDO $pdo, int $id): ?array {
     return $st->fetch() ?: null;
 }
 
+
+
+
 function check_name($v): string {
     $name = trim((string)$v);
     if ($name === '' || strlen($name) > 100) fail(422, 'name is required (max 100 characters)');
